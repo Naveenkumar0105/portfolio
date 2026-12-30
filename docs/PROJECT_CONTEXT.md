@@ -1,10 +1,10 @@
 # Portfolio project context
 
-Last verified against the repository: 2026-10-27.
+Last verified against the repository: 2026-12-30.
 
 ## Purpose
 
-This repository contains Naveenkumar Narsozhan's editorial, single-page portfolio. It presents selected projects, experience, skills, education, certifications, contact details, and a downloadable resume. The visual identity combines an editorial layout with subtle Harry Potter-inspired details, including an interactive Golden Snitch and a recruiter-oriented “Quick Dossier.”
+This repository contains Naveenkumar Narsozhan's editorial, single-page portfolio. It presents selected projects, experience, skills, education, certifications, contact details, and a downloadable resume. The visual identity is a daytime/night Quidditch match: colours taken from the hero figure (sky, navy, gold, scarlet), Rakkas display type with Hanken Grotesk text, curved section edges, and one gold flight line that the Golden Snitch draws down the page as you scroll. A recruiter-oriented “Quick Dossier” opens when the Snitch is caught.
 
 Production URL: `https://naveenkumar0105.github.io/portfolio/`
 
@@ -20,9 +20,11 @@ Production URL: `https://naveenkumar0105.github.io/portfolio/`
 
 - `src/main.tsx` — application markup and behavior: theme persistence, navigation, all page sections, resume links, certificate preview, Snitch game, toast, Quick Dossier, keyboard focus management, and modal behavior.
 - `src/Figure.tsx` — lazy-loaded Three.js hero scene. Loads the GLB model, applies pointer-driven head movement through shader modification, observes resizing, pauses useful rendering when inactive/hidden, and disposes WebGL resources on unmount.
+- `src/Flight.tsx` — the scroll-drawn flight line and the Snitch button riding its tip. The curve passes through invisible `<Way>` markers placed in the page markup (percent positions, with separate phone positions); move those to reroute it around content.
+- `src/Art.tsx` — the small SVG scenes for projects and jobs, chosen by the `scene` field in the data.
 - `src/style.css` — all site styling and responsive/reduced-motion rules.
 - `src/data/site.ts` — identity, contact details, hero/contact copy, Dossier copy, and the three selected Dossier highlights.
-- `src/data/projects.ts` — `Project` and `DossierHighlight` types plus project entries. Some project repository URLs intentionally remain marked `TODO` until verified.
+- `src/data/projects.ts` — `Project` and `DossierHighlight` types plus project entries. Projects without a `url` have no public repository yet (marked `TODO`).
 - `src/data/experience.ts` — work experience and the Microchip Dossier highlight.
 - `src/data/skills.ts` — skills and education entries.
 - `src/data/certs.ts` — certifications, verification URLs, and certificate image filenames.
@@ -33,16 +35,18 @@ Production URL: `https://naveenkumar0105.github.io/portfolio/`
 
 ## Page structure and interactions
 
-The page order is hero, Work, Experience, Skills, Education, Certifications, and Contact/footer. The sticky navigation links to Work, Experience, Contact, and the local resume.
+The page order is hero, Skills, Work, Experience, Education, Certifications, and Contact/footer. The fixed navigation pill (top right, bottom on phones) links to Skills, Work, Experience, Contact, and the local resume.
 
 Important interactions:
 
 - The theme toggle stores `light` or `dark` in `localStorage` and otherwise respects the system color scheme.
 - The hero figure is lazy-loaded and activated near the viewport. Pointer movement controls its head; reduced-motion users receive a static presentation.
-- Project rows use native `<details>` elements.
-- Section headings and content rows reveal once as they enter the viewport; reduced-motion users receive content without entrance motion.
-- A thin gold line beneath the sticky navigation tracks document scroll progress with a native CSS scroll timeline.
+- Work is a tab list beside a stage. All project panels share one grid cell so switching never changes the page height (a height change would make the flight line jump). On phones the same panels become a swipeable row.
+- Experience is three goal hoops that the flight line passes through.
+- Certificates marked `partOf` in `src/data/certs.ts` are grouped under their specialization.
+- The flight line draws with scroll and ends as the full stop of the Contact headline. It is painted above section backgrounds and below content (`z-index: 2`), so sections must not create stacking contexts. Reduced-motion users get the whole line drawn and a stationary Snitch in the hero.
 - Certificate thumbnails open an accessible image-preview dialog.
+- The hero lists the three Dossier highlights as links to Work or Experience, so they are readable without the Snitch.
 - Releasing and catching the Snitch opens the Quick Dossier; later catches show a toast. Dossier highlights link back to Work or Experience.
 - Dialog logic locks background scrolling, handles Escape and Tab focus containment, and returns focus when closed.
 
